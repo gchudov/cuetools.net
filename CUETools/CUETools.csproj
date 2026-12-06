@@ -80,6 +80,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DarkTheme.cs" />
     <Compile Include="TreeNodes\FileSystemTreeNodeLocalDBCollision.cs" />
     <Compile Include="TreeNodes\FileSystemTreeNodeLocalDB.cs" />
     <Compile Include="TreeNodes\FileSystemTreeNodeLocalDBCategory.cs" />

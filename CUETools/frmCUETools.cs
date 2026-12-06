@@ -886,7 +886,7 @@ namespace JDP
                             if (fileGroup.type == FileGroupInfoType.CUESheetFile)
                             {
                                 string cue;
-                                using (TextReader tr = new StreamReader(fileGroup.main.FullName))
+                                using (TextReader tr = CUESheet.StreamReader_UTF_ANSI(fileGroup.main.FullName))
                                     cue = tr.ReadToEnd();
                                 foreach (FileGroupInfo fileGroup2 in fileGroups)
                                     if (fileGroup2.type == FileGroupInfoType.FileWithCUE && fileGroup2.TOC != null)

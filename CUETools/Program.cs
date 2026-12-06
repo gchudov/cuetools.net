@@ -20,6 +20,7 @@ namespace JDP
 			{
 				Application.EnableVisualStyles();
 				Application.SetCompatibleTextRenderingDefault(false);
+				DarkTheme.Install();
 				frmBatch batch = new frmBatch();
 				batch.Profile = args[0].Substring(1);
 
@@ -33,7 +34,7 @@ namespace JDP
 						StreamReader sr;
 						try
 						{
-							sr = new StreamReader(args[i].Substring(1), Encoding.Default);
+							sr = CUESheet.StreamReader_UTF_ANSI(args[i].Substring(1));
 							while ((lineStr = sr.ReadLine()) != null)
 								batch.AddInputPath(lineStr);
 						}
@@ -51,6 +52,7 @@ namespace JDP
 			string myId = "BZ92759C-63Q7-444e-ADA6-E495634A493D";
 			Application.EnableVisualStyles();
 			Application.SetCompatibleTextRenderingDefault(false);
+			DarkTheme.Install();
 
 			CUEConfig config = new CUEConfig();
 			config.Load(new SettingsReader("CUE Tools", "settings.txt", Application.ExecutablePath));
