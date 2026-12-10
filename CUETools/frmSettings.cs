@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
+using System.Threading;
 using System.Windows.Forms;
 using CUEControls;
 using CUETools.Processor;
@@ -125,6 +126,7 @@ namespace JDP
 			}
 			if (comboLanguage.SelectedItem == null)
 				comboLanguage.SelectedItem = comboLanguage.Items[0];
+			AddThemeSwitch();
 			
 			listViewFormats.SmallImageList = m_icon_mgr.ImageList;
 			labelEncoderExtension.ImageList = m_icon_mgr.ImageList;
@@ -243,6 +245,7 @@ namespace JDP
 			_config.separateDecodingThread = checkBoxSeparateDecodingThread.Checked;
 
 			_config.language = ((CultureInfo)comboLanguage.SelectedItem).Name;
+			_config.theme = themes[comboTheme.SelectedIndex];
 		}
 
 		private void EnableDisable()
@@ -272,6 +275,29 @@ namespace JDP
 		private void chkHDCDDetect_CheckedChanged(object sender, EventArgs e)
 		{
 			EnableDisable();
+		}
+
+		static readonly string[] themes = { "System", "Light", "Dark" };
+		ComboBox comboTheme;
+
+		// Placed under the language list, with the same columns and size.
+		private void AddThemeSwitch()
+		{
+			if (comboTheme == null)
+			{
+				string lang = Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName;
+				var label = new Label { AutoSize = true, Text = lang == "ru" ? "Тема" : lang == "de" ? "Design" : "Theme" };
+				comboTheme = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Size = comboLanguage.Size };
+				comboTheme.Items.AddRange(lang == "ru" ? new object[] { "Как в системе", "Светлая", "Тёмная" }
+					: lang == "de" ? new object[] { "Wie System", "Hell", "Dunkel" }
+					: new object[] { "Follow system", "Light", "Dark" });
+				int step = comboLanguage.Height + 9;
+				comboTheme.Location = new System.Drawing.Point(comboLanguage.Left, comboLanguage.Top + step);
+				label.Location = new System.Drawing.Point(labelLanguage.Left, labelLanguage.Top + step);
+				comboLanguage.Parent.Controls.Add(label);
+				comboLanguage.Parent.Controls.Add(comboTheme);
+			}
+			comboTheme.SelectedIndex = Math.Max(0, Array.IndexOf(themes, _config.theme));
 		}
 
 		private void chkFilenamesANSISafe_CheckedChanged(object sender, EventArgs e)

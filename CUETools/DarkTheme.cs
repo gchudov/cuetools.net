@@ -7,7 +7,7 @@ using Microsoft.Win32;
 
 namespace JDP
 {
-    // Follows the Windows "app mode" setting: when it is dark, every form is recolored as it appears.
+    // When dark ("Dark", or "System" while Windows uses dark apps), every form is recolored as it appears.
     static class DarkTheme
     {
         static readonly Color Back = Color.FromArgb(32, 32, 32);
@@ -22,10 +22,11 @@ namespace JDP
         [DllImport("dwmapi.dll")]
         static extern int DwmSetWindowAttribute(IntPtr hWnd, int attr, ref int value, int size);
 
-        public static void Install()
+        public static void Install(string theme)
         {
             object light = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1);
-            if (!(light is int) || (int)light != 0 || SystemInformation.HighContrast)
+            bool dark = theme == "Dark" || (theme != "Light" && light is int && (int)light == 0);
+            if (!dark || SystemInformation.HighContrast)
                 return;
             ToolStripManager.Renderer = new Renderer();
             Application.Idle += (s, e) => ApplyOpenForms();

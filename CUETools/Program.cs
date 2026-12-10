@@ -20,7 +20,9 @@ namespace JDP
 			{
 				Application.EnableVisualStyles();
 				Application.SetCompatibleTextRenderingDefault(false);
-				DarkTheme.Install();
+				CUEConfig batchConfig = new CUEConfig();
+				batchConfig.Load(new SettingsReader("CUE Tools", "settings.txt", Application.ExecutablePath));
+				DarkTheme.Install(batchConfig.theme);
 				frmBatch batch = new frmBatch();
 				batch.Profile = args[0].Substring(1);
 
@@ -52,10 +54,10 @@ namespace JDP
 			string myId = "BZ92759C-63Q7-444e-ADA6-E495634A493D";
 			Application.EnableVisualStyles();
 			Application.SetCompatibleTextRenderingDefault(false);
-			DarkTheme.Install();
 
 			CUEConfig config = new CUEConfig();
 			config.Load(new SettingsReader("CUE Tools", "settings.txt", Application.ExecutablePath));
+			DarkTheme.Install(config.theme);
 			try { Thread.CurrentThread.CurrentUICulture = CultureInfo.GetCultureInfo(config.language); }
 			catch { }
 			frmCUETools form = new frmCUETools();

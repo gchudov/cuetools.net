@@ -59,6 +59,7 @@ namespace CUETools.Processor
         public bool oneInstance;
         public bool checkForUpdates;
         public string language;
+        public string theme; // "System", "Light" or "Dark"
         public Dictionary<string, CUEToolsScript> scripts;
         public string defaultVerifyScript;
         public string defaultEncodeScript;
@@ -154,6 +155,7 @@ namespace CUETools.Processor
             advanced.Init();
 
             language = Thread.CurrentThread.CurrentUICulture.Name;
+            theme = "System";
 
             scripts = new Dictionary<string, CUEToolsScript>();
             scripts.Add("default", new CUEToolsScript("default",
@@ -242,6 +244,7 @@ namespace CUETools.Processor
             advanced = new CUEConfigAdvanced(src.advanced);
 
             language = src.language;
+            theme = src.theme;
 
             scripts = new Dictionary<string, CUEToolsScript>();
             scripts.Add("default", new CUEToolsScript("default",
@@ -310,6 +313,7 @@ namespace CUETools.Processor
             sw.Save("OneInstance", oneInstance);
             sw.Save("CheckForUpdates", checkForUpdates);
             sw.Save("Language", language);
+            sw.Save("Theme", theme);
 
             sw.Save("SeparateDecodingThread", separateDecodingThread);
 
@@ -536,6 +540,7 @@ namespace CUETools.Processor
             gapsHandling = (CUEStyle?)sr.LoadInt32("GapsHandling", null, null) ?? gapsHandling;
 
             language = sr.Load("Language") ?? Thread.CurrentThread.CurrentUICulture.Name;
+            theme = sr.Load("Theme") ?? "System";
 
             if (ArLogFilenameFormat.Contains("%F"))
                 ArLogFilenameFormat = "%filename%.accurip";
