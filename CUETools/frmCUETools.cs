@@ -237,11 +237,15 @@ namespace JDP
                 settingsForm.IconMgr = m_icon_mgr;
                 settingsForm.ReducePriority = _reducePriority;
                 settingsForm.Config = _profile._config;
+                string theme = _profile._config.theme;
 
                 DialogResult res = settingsForm.ShowDialog(this);
 
                 if (res == DialogResult.Cancel)
                     return;
+
+                if (theme != _profile._config.theme)
+                    MessageBox.Show(this, "Restart CUETools to apply the new theme.", Text);
 
                 if (Thread.CurrentThread.CurrentUICulture != CultureInfo.GetCultureInfo(_profile._config.language))
                 {
@@ -886,7 +890,7 @@ namespace JDP
                             if (fileGroup.type == FileGroupInfoType.CUESheetFile)
                             {
                                 string cue;
-                                using (TextReader tr = new StreamReader(fileGroup.main.FullName))
+                                using (TextReader tr = CUESheet.StreamReader_UTF_ANSI(fileGroup.main.FullName))
                                     cue = tr.ReadToEnd();
                                 foreach (FileGroupInfo fileGroup2 in fileGroups)
                                     if (fileGroup2.type == FileGroupInfoType.FileWithCUE && fileGroup2.TOC != null)

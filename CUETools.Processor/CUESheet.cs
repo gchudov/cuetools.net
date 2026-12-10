@@ -1926,6 +1926,31 @@ namespace CUETools.Processor
             }
         }
 
+        // Cyrillic words are runs of bytes >= 0xC0; accented Latin letters mostly stand alone between ASCII letters.
+        public static Encoding GuessAnsiEncoding(byte[] data, Encoding ansi)
+        {
+            // Only override Latin system code pages: Greek, Hebrew, CJK etc. also produce runs.
+            int cp = ansi.CodePage;
+            if (cp != 1250 && cp != 1252 && cp != 1254 && cp != 1257)
+                return ansi;
+
+            int high = 0, inRuns = 0, run = 0;
+            for (int i = 0; i <= data.Length; i++)
+            {
+                if (i < data.Length && data[i] >= 0xC0)
+                {
+                    run++;
+                    continue;
+                }
+                high += run;
+                if (run >= 3)
+                    inRuns += run;
+                run = 0;
+            }
+
+            return inRuns * 2 > high ? Encoding.GetEncoding(1251) : ansi;
+        }
+
         public static StreamReader StreamReader_UTF_ANSI(string path)
         {
             // StreamReader() detects the encoding of files properly, if a BOM is present.
@@ -1942,8 +1967,8 @@ namespace CUETools.Processor
             }
             catch (DecoderFallbackException)
             {
-                // Use Encoding.Default (typically ANSI)
-                var sr = new StreamReader(path, Encoding.Default);
+                // Use the ANSI code page, or Windows-1251 if the text looks Cyrillic
+                var sr = new StreamReader(path, GuessAnsiEncoding(File.ReadAllBytes(path), Encoding.Default));
                 sr.ReadToEnd();
                 sr.BaseStream.Position = 0;
                 sr.DiscardBufferedData();
